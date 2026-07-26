@@ -1,7 +1,8 @@
 /* ==========================================================================
    NorthPeak Digital — script.js
    Handles: mobile nav toggle, contact form validation, footer year,
-   and a small scroll-reveal touch for the service/pricing cards.
+   scrollspy, a paused-when-offscreen background animation, and a small
+   idle-deferred scroll-reveal touch for the service/pricing cards.
    ========================================================================== */
 
 (function () {
@@ -68,6 +69,25 @@
     );
 
     spySections.forEach(function (section) { spyObserver.observe(section); });
+  }
+
+  /* --------------------------------------------------------------------
+     Pause decorative contour animation when its section is off-screen —
+     stops the compositor from painting frames nobody sees.
+     -------------------------------------------------------------------- */
+  var contourHosts = document.querySelectorAll(".hero-contours");
+  if ("IntersectionObserver" in window && contourHosts.length) {
+    var contourObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          var svg = entry.target.querySelector("svg");
+          if (!svg) return;
+          svg.classList.toggle("is-paused", !entry.isIntersecting);
+        });
+      },
+      { threshold: 0 }
+    );
+    contourHosts.forEach(function (host) { contourObserver.observe(host); });
   }
 
   /* --------------------------------------------------------------------
@@ -174,13 +194,19 @@
   }
 
   /* --------------------------------------------------------------------
-     Subtle scroll reveal for cards (progressive enhancement only)
+     Subtle scroll reveal for cards (progressive enhancement only).
+     Deferred to idle time — it's cosmetic, not critical content, so it
+     shouldn't compete with the browser's initial render.
      -------------------------------------------------------------------- */
-  var revealTargets = document.querySelectorAll(
-    ".service-card, .stat-card, .price-card"
-  );
+  var scheduleWhenIdle = window.requestIdleCallback || function (fn) { setTimeout(fn, 1); };
 
-  if ("IntersectionObserver" in window && revealTargets.length) {
+  scheduleWhenIdle(function () {
+    var revealTargets = document.querySelectorAll(
+      ".service-card, .stat-card, .price-card"
+    );
+
+    if (!("IntersectionObserver" in window) || !revealTargets.length) return;
+
     revealTargets.forEach(function (el) {
       el.style.opacity = "0";
       el.style.transform = "translateY(16px)";
@@ -201,5 +227,5 @@
     );
 
     revealTargets.forEach(function (el) { observer.observe(el); });
-  }
+  });
 })();

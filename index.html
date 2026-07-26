@@ -11,10 +11,12 @@
        Weight list trimmed to only what style.css actually renders
        (verified via grep): Fraunces 400/600 roman + 500 italic,
        Inter 400/500/600/700. Loaded via preload so the CSS request
-       doesn't block first paint; noscript covers no-JS clients. -->
+       doesn't block first paint; noscript covers no-JS clients.
+       fetchpriority="high" races this ahead of same-priority requests
+       since the hero heading (likely LCP element) depends on it. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style"
+  <link rel="preload" as="style" fetchpriority="high"
         href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap"
         onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
